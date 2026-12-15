@@ -1,0 +1,55 @@
+version: 2
+
+models:
+  - name: fct_transactions
+    description: >
+      Incremental fact table, one row per transaction, with amounts in EUR.
+    columns:
+      - name: transaction_id
+        data_tests: [unique, not_null]
+      - name: account_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_accounts')
+                field: account_id
+      - name: amount_eur
+        description: Amount converted to EUR at the monthly rate. NULL would mean a missing FX rate.
+        data_tests: [not_null, is_positive]
+      - name: direction
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["credit", "debit"]
+
+  - name: dim_customers
+    description: Current version of each customer, from the SCD2 snapshot.
+    columns:
+      - name: customer_id
+        data_tests: [unique, not_null]
+
+  - name: dim_accounts
+    columns:
+      - name: account_id
+        data_tests: [unique, not_null]
+
+  - name: fct_account_daily_balances
+    description: End-of-day running balance per account.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: ["account_id", "transaction_date"]
+
+  - name: mart_fraud_alerts
+    description: Transactions that break at least one fraud rule.
+    columns:
+      - name: transaction_id
+        data_tests: [unique, not_null]
+      - name: risk_score
+        data_tests: [is_positive]
+
+  - name: mart_customer_monthly_summary
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: ["customer_id", "month"]

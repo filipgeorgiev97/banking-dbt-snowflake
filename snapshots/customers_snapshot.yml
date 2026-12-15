@@ -1,0 +1,12 @@
+# SCD Type 2 history of customers.
+# Every time a customer's updated_at changes, dbt closes the old row
+# (sets dbt_valid_to) and inserts a new one, so we keep the full history
+# of where a customer lived and which risk tier they were in.
+snapshots:
+  - name: customers_snapshot
+    relation: ref('stg_customers')
+    config:
+      schema: snapshots
+      unique_key: customer_id
+      strategy: timestamp
+      updated_at: updated_at

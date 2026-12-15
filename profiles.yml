@@ -1,0 +1,24 @@
+# Two targets, same models:
+#   dev        -> local DuckDB file, no account needed (default)
+#   snowflake  -> a real Snowflake account, credentials from environment variables
+#
+#   dbt build                      # runs on DuckDB
+#   dbt build --target snowflake   # runs on Snowflake
+banking_analytics:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: banking.duckdb
+      threads: 4
+
+    snowflake:
+      type: snowflake
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT', 'not-set') }}"
+      user: "{{ env_var('SNOWFLAKE_USER', 'not-set') }}"
+      password: "{{ env_var('SNOWFLAKE_PASSWORD', 'not-set') }}"
+      role: TRANSFORMER
+      warehouse: TRANSFORM_WH
+      database: BANKING
+      schema: ANALYTICS
+      threads: 4

@@ -1,0 +1,37 @@
+name: banking_analytics
+version: "1.0.0"
+config-version: 2
+profile: banking_analytics
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+snapshot-paths: ["snapshots"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+analysis-paths: ["analyses"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+models:
+  banking_analytics:
+    staging:
+      +materialized: view
+      +schema: staging
+    intermediate:
+      +materialized: view
+      +schema: intermediate
+    marts:
+      +materialized: table
+      +schema: marts
+
+seeds:
+  banking_analytics:
+    +schema: reference
+    fx_rates:
+      +column_types:
+        currency: varchar
+        rate_month: date
+        rate_to_eur: decimal(10,4)
+
+flags:
+  send_anonymous_usage_stats: false

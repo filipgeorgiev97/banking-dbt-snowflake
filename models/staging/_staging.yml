@@ -1,0 +1,47 @@
+version: 2
+
+models:
+  - name: stg_customers
+    description: Cleaned customer records (one row per customer).
+    columns:
+      - name: customer_id
+        data_tests: [unique, not_null]
+      - name: risk_tier
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["low", "medium", "high"]
+
+  - name: stg_accounts
+    columns:
+      - name: account_id
+        data_tests: [unique, not_null]
+      - name: customer_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_customers')
+                field: customer_id
+
+  - name: stg_merchants
+    columns:
+      - name: merchant_id
+        data_tests: [unique, not_null]
+
+  - name: stg_transactions
+    columns:
+      - name: transaction_id
+        data_tests: [unique, not_null]
+      - name: amount
+        data_tests: [not_null, is_positive]
+      - name: transaction_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["salary", "transfer_in", "card_payment", "atm_withdrawal", "fee"]
+      - name: currency
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["EUR", "USD", "GBP"]

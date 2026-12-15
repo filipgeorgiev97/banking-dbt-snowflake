@@ -1,0 +1,18 @@
+version: 2
+
+sources:
+  - name: core_banking
+    description: >
+      Daily extract from the core banking system.
+      On Snowflake these are tables in BANKING.RAW, loaded with COPY INTO
+      (see snowflake/02_load_raw.sql). Locally, dbt-duckdb reads the CSV
+      files directly using the external_location setting below.
+    schema: raw
+    meta:
+      external_location: "read_csv('data/raw/{name}.csv', header = true, auto_detect = true)"
+    tables:
+      - name: customers
+      - name: accounts
+      - name: merchants
+      - name: transactions
+        loaded_at_field: transaction_ts
